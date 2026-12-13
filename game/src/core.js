@@ -86,6 +86,90 @@ export function bitePlan(rng, lure, weather, layerMatch) {
   return { seconds, fake: rng.chance(fakeProb) };
 }
 
+// -------------------------------------------------------------- ECHO LOCK
+// The signature mechanic. The sonar pings every 1.2 s. While the target
+// fish's head is inside the cone the echo fills — faster on a well-timed
+// jig — and it decays out of cone or when tension runs too hot. At 100%
+// the ECHO BREAK fires: the fish is stunned, loses stamina, the line
+// slackens, and the first break tags it for +15% sale price. The echo
+// percentage also drives how resolved the fish looks: shadow, outline,
+// pattern, full colour.
+export const ECHO_PING_SEC = 1.2;
+
+export function createEcho() {
+  return {
+    pct: 0,          // 0..100 lock strength
+    pingT: 0,        // seconds since the last ping
+    pings: 0,        // total pings fired (drives the ring animation)
+    breaks: 0,       // ECHO BREAKs landed on this fish
+    tagged: false,   // +15% price tag already applied (once per fish)
+    stunT: 0,        // seconds of stun remaining
+    flashT: 0,       // seconds of break-flash remaining (rendering)
+  };
+}
+
+// 0 shadow · 1 outline · 2 pattern · 3 full colour
+export function echoStage(pct) {
+  return pct < 25 ? 0 : pct < 55 ? 1 : pct < 85 ? 2 : 3;
+}
+
+// Advance the echo dt seconds. input: {inCone, jigging, jigPulse, tension}.
+// jigPulse is the edge of a jig stroke (the well-timed tap). Returns event
+// strings: 'ping' when a ping fires, 'break' when the lock hits 100%.
+export function echoStep(e, input, dt) {
+  const events = [];
+  e.pingT += dt;
+  if (e.pingT >= ECHO_PING_SEC) {
+    e.pingT -= ECHO_PING_SEC;
+    e.pings += 1;
+    events.push('ping');
+    if (input.inCone) e.pct += 3;            // a clean return off the fish
+  }
+  if (input.inCone) {
+    e.pct += dt * (input.jigging ? 8.5 : 5);
+    if (input.jigPulse) e.pct += 5;          // jigged right on the echo
+  } else {
+    e.pct -= dt * 7;                          // the fish slips the cone
+  }
+  if ((input.tension || 0) > 92) e.pct -= dt * 11;   // a screaming line blurs it
+  e.stunT = Math.max(0, e.stunT - dt);
+  e.flashT = Math.max(0, e.flashT - dt);
+  e.pct = Math.min(100, Math.max(0, e.pct));
+  if (e.pct >= 100) {
+    e.breaks += 1;
+    e.stunT = 3;
+    e.flashT = 0.9;
+    e.pct = 35;                               // lock partially holds after
+    events.push('break');
+  }
+  return events;
+}
+
+// Apply an ECHO BREAK to a live fight: stun, stamina -30%, tension forced
+// down, and the once-per-fish +15% price tag. Returns true if tagged now.
+export function applyEchoBreak(fight, echo) {
+  fight.stunT = Math.max(fight.stunT || 0, 3);
+  fight.stamina = Math.max(0, fight.stamina * 0.7);
+  fight.tension = Math.min(fight.tension, 38);
+  fight.surgeT = 0;
+  fight.shakeT = 0;
+  fight.nextSurge = Math.max(fight.nextSurge, 3.2);
+  if (!echo.tagged) {
+    echo.tagged = true;
+    fight.fish.price = Math.round(fight.fish.price * 1.15);
+    return true;
+  }
+  return false;
+}
+
+// Tag a not-yet-hooked fish (break during the jig): same +15%, once.
+export function tagEchoFish(fish, echo) {
+  if (echo.tagged) return false;
+  echo.tagged = true;
+  fish.price = Math.round(fish.price * 1.15);
+  return true;
+}
+
 // ------------------------------------------------------------------ fight
 // The tension fight. tension is % of line strength; over 100 the line is
 // living on borrowed time. Reeling gains line and raises tension; letting
@@ -106,6 +190,7 @@ export function createFight(fish, gear, startDist) {
     nextSurge: 2.2,
     shakeT: 0,
     nextShake: 1.4,
+    stunT: 0,                   // ECHO BREAK stun: no surges, weak pull
     time: 0,
     done: null,                 // 'landed' | 'snapped' | 'escaped'
   };
@@ -139,6 +224,14 @@ export function fightStep(f, input, dt, rng) {
     f.nextShake = rng.range(1.1, 2.6);
     events.push('shake');
   }
+  const stunned = (f.stunT || 0) > 0;
+  if (stunned) {
+    f.stunT = Math.max(0, f.stunT - dt);
+    f.surgeT = 0;
+    f.shakeT = 0;
+    f.nextSurge = Math.max(f.nextSurge, 0.8);
+    f.nextShake = Math.max(f.nextShake, 0.8);
+  }
   const surging = f.surgeT > 0;
   const shaking = f.shakeT > 0;
   f.surgeT = Math.max(0, f.surgeT - dt);
@@ -146,6 +239,7 @@ export function fightStep(f, input, dt, rng) {
 
   // Tension chases a target set by the fish, the drag and the player's hand.
   let target = fishPull(f);
+  if (stunned) target *= 0.45;               // echo-stunned: it barely pulls
   if (surging) target *= 1.5;
   if (shaking) target += 16;
   target += (f.drag - 0.5) * 34;

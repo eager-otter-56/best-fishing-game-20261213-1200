@@ -9,6 +9,7 @@ import {
   makeRng, hashSeed, speciesForLake, rollCatch, bitePlan, priceFor,
   createFight, fightStep, fishPull, newSeason, gearOf, buyUpgrade, buyLure,
   travelTo, checkOrders, recordCatch, dayTotals, weatherForDay, layerOfDepth,
+  createEcho, echoStep, echoStage, applyEchoBreak, tagEchoFish, ECHO_PING_SEC,
 } from '../game/src/core.js';
 
 test('honest counts: 6 lakes, 36 species, 12 lures, 12 orders', () => {
@@ -170,6 +171,63 @@ test('fight determinism: same seed and policy, same outcome', () => {
   assert.equal(a.done, b.done);
   assert.equal(a.time, b.time);
   assert.equal(a.tension, b.tension);
+});
+
+test('echo lock: fills in cone, decays out, pings every 1.2 s', () => {
+  const e = createEcho();
+  let pings = 0;
+  for (let i = 0; i < 60 * 4; i++) {
+    const ev = echoStep(e, { inCone: true, jigging: true, jigPulse: i % 72 === 0, tension: 40 }, 1 / 60);
+    pings += ev.filter((x) => x === 'ping').length;
+  }
+  assert.equal(pings, Math.floor(4 / ECHO_PING_SEC));
+  assert.ok(e.pct > 45, `locked to ${e.pct.toFixed(0)}% in 4 s of jigging`);
+  const before = e.pct;
+  for (let i = 0; i < 60 * 3; i++) echoStep(e, { inCone: false, jigging: false, tension: 40 }, 1 / 60);
+  assert.ok(e.pct < before - 15, 'decays out of cone');
+  // hot tension blurs the echo even inside the cone
+  const hot = createEcho(); hot.pct = 80;
+  const calm = createEcho(); calm.pct = 80;
+  for (let i = 0; i < 60; i++) {
+    echoStep(hot, { inCone: true, jigging: false, tension: 120 }, 1 / 60);
+    echoStep(calm, { inCone: true, jigging: false, tension: 50 }, 1 / 60);
+  }
+  assert.ok(hot.pct < calm.pct, `hot ${hot.pct.toFixed(0)} < calm ${calm.pct.toFixed(0)}`);
+  assert.deepEqual([0, 24, 25, 54, 55, 84, 85, 100].map(echoStage),
+    [0, 0, 1, 1, 2, 2, 3, 3], 'shadow/outline/pattern/full stages');
+});
+
+test('echo break: stuns, drains stamina, slackens, tags +15% once', () => {
+  const sp = SPECIES.find((s) => s.name === 'Glacier King');
+  const fish = { species: sp, cm: 168, kg: 24.6, price: 2000 };
+  const f = createFight(fish, { lineKg: 18, rodStat: 1.8 }, 20);
+  f.stamina = 80; f.tension = 88; f.surgeT = 1;
+  const e = createEcho();
+  e.pct = 99.5;
+  const ev = echoStep(e, { inCone: true, jigging: true, jigPulse: true, tension: 60 }, 1 / 60);
+  assert.ok(ev.includes('break'));
+  assert.equal(e.breaks, 1);
+  assert.ok(e.pct < 100 && e.stunT > 2.9, 'lock partially holds, fish stunned');
+  assert.equal(applyEchoBreak(f, e), true, 'first break tags');
+  assert.equal(fish.price, 2300, '+15% sale price');
+  assert.equal(f.stamina, 56, 'stamina -30%');
+  assert.ok(f.tension <= 38, 'tension forced down');
+  assert.equal(f.surgeT, 0);
+  assert.equal(applyEchoBreak(f, e), false, 'tag only once per fish');
+  assert.equal(fish.price, 2300);
+  // stunned fish barely pulls and cannot surge
+  const rng = makeRng(11);
+  f.tension = 30;
+  for (let i = 0; i < 120; i++) fightStep(f, { reeling: false, dragDelta: 0 }, 1 / 60, rng);
+  assert.ok(f.tension < 45, `stunned tension stays low (${f.tension.toFixed(0)})`);
+  assert.equal(f.surgeT, 0);
+  // jig-phase tag is also once-only
+  const e2 = createEcho();
+  const f2 = { price: 100 };
+  assert.equal(tagEchoFish(f2, e2), true);
+  assert.equal(f2.price, 115);
+  assert.equal(tagEchoFish(f2, e2), false);
+  assert.equal(f2.price, 115);
 });
 
 test('economy: upgrades, lures and travel respect money', () => {

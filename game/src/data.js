@@ -42,7 +42,7 @@ const SP = [
   ['Muskellunge',      'pike',  1, 4, 60, 140, 20.0, 64, '#7d8a6b', '#e8ecd4', '#3d4a2c', 'stripes', '34'],
   ['Inconnu',           'torp',  2, 4, 50, 120, 16.0, 72, '#a8b8c4', '#f4f8fa', '#5e7d99', 'none',    '45'],
   ['Aurora Trout',      'torp',  1, 5, 35, 80,  6.5, 160, '#3b5e8a', '#7de8c9', '#e86bd9', 'spots',   '45'],
-  ['Glacier King',      'sturg', 3, 5, 90, 220, 55.0, 120, '#2f4d5e', '#8fb8c9', '#cfe8f2', 'saddle',  '5'],
+  ['Glacier King',      'sturg', 3, 5, 90, 220, 55.0, 120, '#175d73', '#ff7a1a', '#ffd54f', 'spots',   '5'],
 ];
 
 export const SPECIES = SP.map((s, i) => ({
