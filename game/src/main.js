@@ -2797,43 +2797,55 @@ function drawFooter() {
   });
   text(`[L] swap lure · ${lure().name}`, 16, HUD_Y + 88, 14.5, '#7a8a84', 'left', 600);
 
-  // centre: fight header + zone tension bar, or the phase prompt
-  const cx0 = 500, cw = 448;
+  // centre: fight header + BIG zone tension gauge, or the phase prompt
+  const cx0 = 486, cw = 462;
   if (G.phase === 'fight' && G.fight) {
     const f = G.fight;
     const known = G.season.tiers.sonar >= 2;
     text(known ? f.fish.species.name
       : `Est. ${(f.fish.kg * 0.75).toFixed(1)}–${(f.fish.kg * 1.3).toFixed(1)} kg`,
-      cx0, HUD_Y + 24, 23, '#2f5d66');
+      cx0, HUD_Y + 22, 25, '#2f5d66');
     const leap = isLeaping();
     const call = G.echoBreakT > 0 ? 'Echo break — reel now'
       : f.surgeT > 0 ? 'Surge! Release — give it line!'
       : f.stunT > 0 ? 'Stunned — reel in gently'
       : leap ? 'It breaches — hold the green' : 'Hold the green';
-    text(call, cx0 + cw, HUD_Y + 24, 19,
+    text(call, cx0 + cw, HUD_Y + 20, 18,
       f.surgeT > 0 ? '#c0563c' : leap || G.echoBreakT > 0 ? '#b5702e' : '#578c66', 'right');
-    // zone bar: SLACK 0-34, SAFE GREEN 34-94, SNAP 94-100; marker = tension
-    const by = HUD_Y + 48, bh = 24;
-    const zones = [[0, 0.34, '#a8c4cc'], [0.34, 0.94, '#8fce9e'], [0.94, 1, '#e08a76']];
+    // v5 gauge: thick zone bar, SLACK 0-34 / SAFE GREEN 34-94 / SNAP 94-100,
+    // bold needle + huge % — readable at thumbnail size. Marker = tension.
+    const by = HUD_Y + 38, bh = 46;
+    ctx.beginPath(); ctx.roundRect(cx0 - 5, by - 5, cw + 10, bh + 10, 13);
+    ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(47,93,102,0.45)'; ctx.lineWidth = 2.4; ctx.stroke();
+    const zones = [[0, 0.34, '#9fc3cf'], [0.34, 0.94, '#7cc78f'], [0.94, 1, '#dd7a5f']];
     for (const [a, b, col] of zones) {
       ctx.fillStyle = col;
       ctx.beginPath();
-      ctx.roundRect(cx0 + a * cw, by, (b - a) * cw - 3, bh, 5);
+      ctx.roundRect(cx0 + a * cw, by, (b - a) * cw - 3, bh, 7);
       ctx.fill();
     }
-    const mx = cx0 + clamp(f.tension / 100, 0, 1) * cw;
-    ctx.fillStyle = '#2f5d66';
+    // filled portion up to the needle, deeper tone
+    const frac = clamp(f.tension / 100, 0, 1);
+    ctx.fillStyle = f.tension > 94 ? 'rgba(192,86,60,0.55)'
+      : f.tension > 72 ? 'rgba(181,112,46,0.45)' : 'rgba(47,125,80,0.45)';
+    ctx.beginPath(); ctx.roundRect(cx0, by, frac * cw, bh, 7); ctx.fill();
+    const mx = cx0 + frac * cw;
+    ctx.fillStyle = '#234a52';
     ctx.beginPath();
-    ctx.moveTo(mx, by - 9); ctx.lineTo(mx - 8, by - 20); ctx.lineTo(mx + 8, by - 20);
+    ctx.moveTo(mx, by - 6); ctx.lineTo(mx - 11, by - 20); ctx.lineTo(mx + 11, by - 20);
     ctx.closePath(); ctx.fill();
-    ctx.fillRect(mx - 2, by - 4, 4, bh + 8);
-    text('slack', cx0 + 4, by + bh + 15, 13, '#7a9aa8', 'left', 700);
-    text('safe green', cx0 + cw * 0.64, by + bh + 15, 13, '#578c66', 'center', 700);
-    text('snap', cx0 + cw - 4, by + bh + 15, 13, '#c0563c', 'right', 700);
-    text(`${Math.round(f.tension)}%`, cx0 + cw + 14, by + bh / 2, 30,
-      f.tension > 94 ? '#c0563c' : f.tension > 72 ? '#b5702e' : '#578c66', 'left');
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(mx, by - 6); ctx.lineTo(mx, by + bh + 6); ctx.stroke();
+    ctx.fillStyle = '#234a52';
+    ctx.fillRect(mx - 3.5, by - 6, 7, bh + 12);
+    text('SLACK', cx0 + cw * 0.17, by + bh / 2, 17, '#33565f', 'center', 800);
+    text('SAFE GREEN', cx0 + cw * 0.64, by + bh / 2, 19, '#1f5c36', 'center', 800);
+    text('SNAP', cx0 + cw - 22, by + bh / 2, 14, '#7a2e1c', 'center', 800);
+    text(`${Math.round(f.tension)}%`, cx0 + cw + 12, by + bh / 2, 44,
+      f.tension > 94 ? '#c0563c' : f.tension > 72 ? '#b5702e' : '#3d8a52', 'left');
     text(`${fmtKg(f.fish.kg)} · stamina ${Math.round(f.stamina)}% · drag ${Math.round(f.drag * 100)}% · line out ${f.dist.toFixed(1)} m`,
-      cx0, HUD_Y + 112, 15.5, '#7a8a84', 'left', 600);
+      cx0, HUD_Y + 108, 15.5, '#7a8a84', 'left', 600);
   } else {
     text(G.promptText || '', cx0 + cw / 2, HUD_Y + 38, 21, '#2f5d66', 'center');
     text(G.promptSub || '', cx0 + cw / 2, HUD_Y + 70, 15.5, '#7a8a84', 'center', 600);
@@ -2846,24 +2858,26 @@ function drawFooter() {
   // right: ECHO chip + big reel button
   const rx = 1064, rw = 200;
   const pct = Math.round(G.echo.pct);
-  ctx.beginPath(); ctx.roundRect(rx, HUD_Y + 12, rw, 44, 11);
-  ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fill();
-  ctx.strokeStyle = 'rgba(47,125,140,0.35)'; ctx.lineWidth = 1.8; ctx.stroke();
-  text(`ECHO LOCK ${pct}%`, rx + rw / 2, HUD_Y + 27, 21, pct >= 85 ? '#b5702e' : '#2f7d8c', 'center');
+  // v5: bigger ECHO LOCK gauge — large % + thick segment bar
+  ctx.beginPath(); ctx.roundRect(rx, HUD_Y + 8, rw, 58, 12);
+  ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.fill();
+  ctx.strokeStyle = pct >= 85 ? 'rgba(181,112,46,0.7)' : 'rgba(47,125,140,0.5)';
+  ctx.lineWidth = 2.6; ctx.stroke();
+  text(`ECHO LOCK ${pct}%`, rx + rw / 2, HUD_Y + 27, 23, pct >= 85 ? '#b5702e' : '#2f7d8c', 'center');
   const lit = Math.round((pct / 100) * 12);
   for (let i = 0; i < 12; i++) {
-    ctx.fillStyle = i < lit ? (pct >= 85 ? '#e8b06b' : '#7fd4cc') : 'rgba(122,138,132,0.3)';
-    ctx.beginPath(); ctx.roundRect(rx + 14 + i * 14.5, HUD_Y + 42, 11, 7, 2); ctx.fill();
+    ctx.fillStyle = i < lit ? (pct >= 85 ? '#e8a24a' : '#4fb8ac') : 'rgba(122,138,132,0.3)';
+    ctx.beginPath(); ctx.roundRect(rx + 12 + i * 15, HUD_Y + 44, 12, 13, 3); ctx.fill();
   }
   const surge = G.phase === 'fight' && G.fight && G.fight.surgeT > 0;
-  const bg = ctx.createLinearGradient(0, HUD_Y + 64, 0, HUD_Y + 112);
+  const bg = ctx.createLinearGradient(0, HUD_Y + 74, 0, HUD_Y + 118);
   bg.addColorStop(0, surge ? '#e89a7e' : '#f2c48d');
   bg.addColorStop(1, surge ? '#d97a5e' : '#e8a869');
   ctx.fillStyle = bg;
-  ctx.beginPath(); ctx.roundRect(rx, HUD_Y + 64, rw, 48, 14); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(rx, HUD_Y + 74, rw, 44, 14); ctx.fill();
   ctx.strokeStyle = 'rgba(146,102,52,0.45)'; ctx.lineWidth = 2; ctx.stroke();
   text(surge ? 'Let go…' : G.phase === 'fight' ? 'Hold to reel' : 'Hold space',
-    rx + rw / 2, HUD_Y + 89, 21, '#5a3d1c', 'center');
+    rx + rw / 2, HUD_Y + 97, 21, '#5a3d1c', 'center');
   // count strip
   text(`${COUNTS.species} species · ${COUNTS.lakes} lakes · ${COUNTS.lures} lures · ${COUNTS.orders} orders · ECHO LOCK sonar · ${SEASON_DAYS}-day season`,
     W / 2, H - 14, 15, '#7a8a84', 'center', 700);

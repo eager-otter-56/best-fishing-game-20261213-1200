@@ -202,7 +202,7 @@ function buildStatic() {
   }
   // far shore strip + pine forest
   b.box(0, 0.12, -11.5, 64, 0.5, 5.5, hexRgb(PAL.shore));
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 170; i++) {
     const x = -27 + R() * 54, z = -13.6 + R() * 3.4;
     if (Math.abs(x) < 3 && z > -11) continue;
     const h = 1.5 + R() * 1.9, r = 0.5 + R() * 0.42;
@@ -417,7 +417,7 @@ export function createScene3D(canvas) {
   const FOG = hexRgb('#dfe9e4');
   // fixed hero points in world space
   const ANGLER = [4.7, 1.2, 3.1];          // feet on the deck
-  const FISH_HOME = [-2.4, 0, -2.6];       // where the line meets the water
+  const FISH_HOME = [-1.15, 0, -2.05];       // v5: dead centre, closer to camera       // where the line meets the water
 
   function drawTris(buf, count, mvp, time, cam, blend) {
     gl.useProgram(prog);
@@ -502,8 +502,8 @@ export function createScene3D(canvas) {
     gl.clearColor(FOG[0], FOG[1], FOG[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const sway = Math.sin(s.t * 0.22) * 0.35;
-    const cam = [11.0 + sway, 6.9, 15.0];
-    const mvp = mMul(mPersp(0.74, w / h, 0.1, 90), mLook(cam, [-1.9, 0.55, -3.2], [0, 1, 0]));
+    const cam = [10.4 + sway, 6.5, 13.8];
+    const mvp = mMul(mPersp(0.74, w / h, 0.1, 90), mLook(cam, [-1.3, 0.7, -2.9], [0, 1, 0]));
     drawTris(staticBuf, staticVerts.length / 11, mvp, s.t, cam, false);
 
     // ---- dynamic geometry
@@ -518,12 +518,12 @@ export function createScene3D(canvas) {
     let fishPos = null, fishPitch = 0, fishLen = 1.6;
     const sp = s.species || { body: '#7d9b8a', belly: '#f0e6da', accent: '#d94f70' };
     if (fight) {
-      fishLen = clamp((fight.cm || 80) / 44, 1.15, 4.0);
+      fishLen = clamp((fight.cm || 80) / 32, 1.6, 5.6);   // v5: hero fish, much bigger
       const swayX = Math.sin(fight.time * 1.7) * 0.8;
       if (s.leap > 0) {
         const k = s.leap;
-        fishPos = [FISH_HOME[0] + swayX * 0.4 + (k - 0.5) * 1.6,
-                   0.25 + Math.sin(k * Math.PI) * 1.85, FISH_HOME[2]];
+        fishPos = [FISH_HOME[0] + swayX * 0.25 + (k - 0.5) * 1.1,
+                   0.3 + Math.sin(k * Math.PI) * 2.45, FISH_HOME[2]];
         fishPitch = lerp(0.85, -0.7, k);
       } else {
         fishPos = [FISH_HOME[0] + swayX, -0.55 - clamp(fight.dist * 0.03, 0, 0.8), FISH_HOME[2] + Math.cos(fight.time * 1.3) * 0.5];
@@ -596,9 +596,9 @@ export function createScene3D(canvas) {
       prev = p;
     }
     // ripple rings where the line meets the water
-    const ripC = [FISH_HOME[0], FISH_HOME[2]];
+    const ripC = fishPos ? [fishPos[0], fishPos[2]] : [FISH_HOME[0], FISH_HOME[2]];
     for (let i = 0; i < 3; i++) {
-      const rr = 0.35 + ((s.t * 0.55 + i / 3) % 1) * 1.7;
+      const rr = 0.5 + ((s.t * 0.55 + i / 3) % 1) * 2.6;
       const alpha = 0.5 * (1 - ((s.t * 0.55 + i / 3) % 1));
       let pp = null;
       for (let j = 0; j <= 26; j++) {
@@ -617,13 +617,13 @@ export function createScene3D(canvas) {
       const pts = [];
       const R = rng(777);
       const cx = fishPos ? fishPos[0] : FISH_HOME[0], cz = fishPos ? fishPos[2] : FISH_HOME[2];
-      for (let i = 0; i < 90; i++) {
-        const a = R() * Math.PI * 2, sp2 = 0.4 + R() * 1.5;
-        const hgt = (0.3 + R() * 1.15) * splashK;
+      for (let i = 0; i < 170; i++) {
+        const a = R() * Math.PI * 2, sp2 = 0.5 + R() * 2.3;
+        const hgt = (0.4 + R() * 1.9) * splashK;
         pts.push(cx + Math.cos(a) * sp2 * splashK, 0.08 + hgt, cz + Math.sin(a) * sp2 * 0.7 * splashK,
                  0.96, 0.99, 1, 0.85);
       }
-      drawPrim(gl.POINTS, pts, mvp, 3.4);
+      drawPrim(gl.POINTS, pts, mvp, 5.2);
     }
   }
   return { render };
