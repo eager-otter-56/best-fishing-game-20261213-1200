@@ -61,7 +61,7 @@ export const RARITY_COLORS = ['', '#b8cdd9', '#7de89e', '#4fc3f7', '#c98af7', '#
 export const LAKES = [
   { name: 'MIRROR LAKE',        depth: 8,  temp: 18.4, ice: 42, travel: 0,   sky: '#ffb37a', note: 'Shallow panfish water. Learn the sonar here.' },
   { name: 'PINE HOLLOW',        depth: 12, temp: 17.1, ice: 55, travel: 40,  sky: '#ff9e6b', note: 'Trout and pickerel under the pines.' },
-  { name: 'EMBER BAY',          depth: 16, temp: 16.2, ice: 68, travel: 90,  sky: '#ff8c5e', note: 'The bay burns orange at 18:00. Walleye run deep.' },
+  { name: 'STILL BAY',          depth: 16, temp: 16.2, ice: 68, travel: 90,  sky: '#ff8c5e', note: 'Glass-calm water. Walleye run deep.' },
   { name: 'WOLF CREEK',         depth: 20, temp: 15.0, ice: 80, travel: 160, sky: '#f97e63', note: 'Reservoir predators. Bring a stronger line.' },
   { name: 'VELVET DEEP',        depth: 26, temp: 13.8, ice: 95, travel: 260, sky: '#e86a7a', note: 'Char, inconnu — and a trout that glows.' },
   { name: 'GOLDFALL HEART',     depth: 34, temp: 12.5, ice: 120, travel: 420, sky: '#d95f8e', note: 'The Ember King sleeps on the bottom.' },
@@ -122,14 +122,14 @@ export const ORDERS = [
   { text: 'Catch a LEGENDARY fish',      kind: 'rarity',  r: 5,   reward: 1200 },
 ];
 
-// `snow` is now drifting ember/sparkle density in the dusk air.
+// `snow` is drifting pollen/sparkle density in the morning air.
 export const WEATHERS = [
-  { name: 'CLEAR DUSK',    bite: 1.0,  snow: 0.35, wind: 0.2 },
-  { name: 'GOLDEN HOUR',   bite: 1.15, snow: 0.7,  wind: 0.3 },
+  { name: 'CLEAR MORNING', bite: 1.0,  snow: 0.35, wind: 0.2 },
+  { name: 'SOFT LIGHT',    bite: 1.15, snow: 0.7,  wind: 0.3 },
   { name: 'OVERCAST',      bite: 1.25, snow: 0.15, wind: 0.4 },
-  { name: 'EVENING WIND',  bite: 0.85, snow: 0.4,  wind: 1.0 },
-  { name: 'SUMMER STORM',  bite: 0.65, snow: 1.0,  wind: 1.0 },
-  { name: 'EMBER NIGHT',   bite: 1.4,  snow: 0.9,  wind: 0.1 },
+  { name: 'LAKE BREEZE',   bite: 0.85, snow: 0.4,  wind: 1.0 },
+  { name: 'SUMMER SHOWER', bite: 0.65, snow: 1.0,  wind: 1.0 },
+  { name: 'MISTY DAWN',    bite: 1.4,  snow: 0.9,  wind: 0.1 },
 ];
 
 export const SEASON_DAYS = 7;

@@ -3,15 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EMBERSONAR — dusk fishing, read the echo</title>
+<title>STILLWATER SONAR — a quiet lake, read the echo</title>
 <style>
-  html, body { margin: 0; padding: 0; background: #06121f; height: 100%; overflow: hidden; }
-  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
-  canvas { display: block; box-shadow: 0 0 60px rgba(0,0,0,.65); background: #0a2a44; }
+  html, body { margin: 0; padding: 0; background: #dfe9e4; height: 100%; overflow: hidden; }
+  canvas {
+    display: block; position: fixed; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  #gl { background: #dfe9e4; box-shadow: 0 0 60px rgba(60, 90, 100, .35); }
+  #game { background: transparent; }
 </style>
 </head>
 <body>
-<div id="wrap"><canvas id="game" width="1280" height="800"></canvas></div>
+<canvas id="gl" width="1280" height="800"></canvas>
+<canvas id="game" width="1280" height="800"></canvas>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

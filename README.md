@@ -2,21 +2,22 @@
 [![rank](https://make.fun/badge/best-fishing-game-20261213-1200/eager-otter-56/best-fishing-game-20261213-1200/rank.svg)](https://make.fun/c/best-fishing-game-20261213-1200)
 [![reward](https://make.fun/badge/best-fishing-game-20261213-1200/eager-otter-56/best-fishing-game-20261213-1200/reward.svg)](https://make.fun/c/best-fishing-game-20261213-1200)
 
-# EMBERSONAR
+# STILLWATER SONAR
 
-Dusk fishing on a burning lake. You stand on a lantern-lit pier under a
-saturated sunset; below the surface the whole water column is visible —
-three fish schools, dark silhouettes, the sonar beam from your pier unit,
-your line and lure. Cast, sink the lure to the right depth layer, jig on
-the sonar ping to build an **ECHO LOCK**, tell a real strike from a fake
-nibble, then win the tension fight while big fish breach at the surface.
-Every catch lands in the paper day ledger on screen: count, kg, coins.
+A quiet lake in the morning. You fish from a wooden pier in a hand-written
+WebGL low-poly scene — soft pastel sky, pine shore, lily pads, ripples
+where the line meets the water, and a sonar beam from your pier unit.
+Cast, sink the lure to the right depth layer, jig on the sonar ping to
+build an **ECHO LOCK**, tell a real strike from a fake nibble, then win
+the tension fight while big fish breach at the surface. Every catch lands
+in the paper catch log on screen: count, kg, coins. If WebGL is
+unavailable the game falls back to a 2D scene and still runs.
 
 ## How to play
 
 Serve `game/` with any static server (or open `game/index.html`) in a
 desktop browser. No build step, no network requests, no external assets —
-all art is Canvas 2D procedural drawing, all sound is WebAudio synthesis.
+all art is procedural (hand-written WebGL, no libraries; Canvas 2D UI and fallback scene), all sound is WebAudio synthesis.
 `?seed=` fixes a season; `?shot=cover|play|catch|shop` stages the
 screenshot states.
 
@@ -41,14 +42,14 @@ screenshot states.
   fight if you reel in the green zone.
 - **Catch** — land it for a trophy catch card (species, kg, cm, rarity
   stars, price), then keep & sell or release. The day ledger — fish
-  count, total kg, sales — stays on screen all evening.
+  count, total kg, sales — stays on screen all day.
 - **Between casts** — `B` shop (rod/line/cast/sonar upgrades, lures,
   orders, travel), `C` journal/codex, `L` cycle lure, `M` mute. A 7-day
   season with daily weather; each day ends at 18:00 with a summary.
 
 ## Content (honest counts, computed from the data files)
 
-- **6 dusk lakes** — 8 m Mirror Lake to 34 m Goldfall Heart, each with its
+- **6 lakes** — 8 m Mirror Lake to 34 m Goldfall Heart, each with its
   own depth, water temperature and species pool
 - **36 species** — perch and bluegill up to the legendary Aurora Trout and
   Ember King; each with its own body shape, colours, pattern, depth
@@ -59,9 +60,9 @@ screenshot states.
   BREAK stun + price tag), sonar beam with ping rings, fake vs real
   bites, tension fights with surges, head-shakes, drag, line snaps and
   surface breaches
-- Saturated sunset scene: pier, lanterns, paper day ledger, zone-labelled
-  tension bar, three cohesive fish schools, god rays, sunken log and
-  layered weeds
+- Soft pastel 3D lake: wooden pier, low-poly angler, pine shore, lily
+  pads, ripples and splash particles, paper catch log, zone-labelled
+  tension bar
 - 36-species journal/codex with best weights, day log, 7-day season,
   6 weathers
 
@@ -70,7 +71,9 @@ screenshot states.
 - `game/src/data.js` — all content: species, lakes, lures, upgrades, orders
 - `game/src/core.js` — pure rules (seeded RNG, catch rolls, bite plans,
   tension-fight simulation, economy, orders); no DOM, unit-tested directly
-- `game/src/main.js` — Canvas dusk-scene renderer, procedural fish art,
+- `game/src/scene3d.js` — hand-written WebGL renderer (no libraries):
+  flat-shaded low-poly lake, pier, angler, leaping fish, sonar cone
+- `game/src/main.js` — UI overlay, procedural fish art for cards/codex,
   input, WebAudio, screens, and `?shot=` staging played forward through
   the real rules
 - `tests/core.test.mjs` — `node --test tests/core.test.mjs` (counts, pools,
