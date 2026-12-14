@@ -441,6 +441,16 @@ function text(str, x, y, size, color = '#eef6fb', align = 'left', weight = 800) 
   ctx.fillStyle = color;
   ctx.fillText(str, x, y);
 }
+// text shrunk to fit maxW so long names never overflow their chip/panel
+function textFit(str, x, y, maxW, size, color = '#eef6fb', align = 'left', weight = 800) {
+  let s = size;
+  ctx.font = `${weight} ${s}px system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+  while (s > 9 && ctx.measureText(str).width > maxW) {
+    s -= 0.5;
+    ctx.font = `${weight} ${s}px system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+  }
+  text(str, x, y, s, color, align, weight);
+}
 function panelV2(x, y, w, h, fill = 'rgba(7,26,42,0.92)', stroke = 'rgba(125,211,252,0.35)') {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, 14);
@@ -1536,9 +1546,9 @@ function drawShop() {
   const totShop = dayTotals(G.dayLog);
   text(fmtMoney(G.season.money), 1216, 116, 46, '#7de89e', 'right');
   text(`money · today ${totShop.count} fish / ${fmtMoney(totShop.sales)}`,
-    1216, 148, 18, '#a8cfe4', 'right', 700);
+    1216, 146, 17, '#a8cfe4', 'right', 700);
   // upgrades, left column
-  text('UPGRADES (3 tiers each)', 64, 164, 20, '#40e0d0');
+  text('UPGRADES (3 tiers each)', 64, 174, 20, '#40e0d0');
   UPGRADE_KEYS.forEach((key, i) => {
     const track = UPGRADES[key];
     const tier = G.season.tiers[key];
@@ -1567,7 +1577,7 @@ function drawShop() {
     }
   });
   // lures, middle
-  text(`LURES (${COUNTS.lures}) — click to buy / equip`, 472, 164, 20, '#40e0d0');
+  text(`LURES (${COUNTS.lures}) — click to buy / equip`, 472, 174, 20, '#40e0d0');
   LURES.forEach((l, i) => {
     const col = i % 3, row = Math.floor(i / 3);
     const x = 472 + col * 138, y = 192 + row * 118;
@@ -1579,7 +1589,7 @@ function drawShop() {
     G.season.lure = i;
     drawLure(x + 64, y + 34);
     G.season.lure = keep;
-    text(l.name, x + 64, y + 66, 14.5, '#eef6fb', 'center', 700);
+    textFit(l.name, x + 64, y + 66, 118, 14.5, '#eef6fb', 'center', 700);
     text(equipped ? 'EQUIPPED' : owned ? 'owned' : fmtMoney(l.price), x + 64, y + 88, owned || equipped ? 15 : 21,
       equipped ? '#ffd54f' : owned ? '#7de89e' : '#ffe9b0', 'center', 800);
     G.buttons.push({ x, y, w: 128, h: 106, action: () => {
@@ -1588,7 +1598,7 @@ function drawShop() {
     } });
   });
   // orders + lakes, right
-  text(`ORDERS (${G.season.ordersDone.filter(Boolean).length}/${COUNTS.orders} done)`, 912, 166, 20, '#40e0d0');
+  text(`ORDERS (${G.season.ordersDone.filter(Boolean).length}/${COUNTS.orders} done)`, 912, 174, 20, '#40e0d0');
   ORDERS.forEach((o, i) => {
     const y = 192 + i * 33;
     const done = G.season.ordersDone[i];
@@ -2790,7 +2800,7 @@ function drawFooter() {
     G.season.lure = li;
     drawLure(x + 26, y + 28);
     G.season.lure = keep;
-    text(LURES[li].name, x + 46, y + 20, LURES[li].name.length > 13 ? 12.5 : 15, '#2f5d66', 'left', 800);
+    textFit(LURES[li].name, x + 46, y + 20, w - 54, 15, '#2f5d66', 'left', 800);
     text(equipped ? 'on the line' : LAYERS[Math.max(0, LURES[li].layer)].toLowerCase(),
       x + 48, y + 42, 13.5, equipped ? '#b5702e' : '#7a8a84', 'left', 700);
     if (!equipped) G.buttons.push({ x, y, w, h, action: () => { G.season.lure = li; sfx.ui(); } });
@@ -2802,50 +2812,52 @@ function drawFooter() {
   if (G.phase === 'fight' && G.fight) {
     const f = G.fight;
     const known = G.season.tiers.sonar >= 2;
-    text(known ? f.fish.species.name
+    textFit(known ? f.fish.species.name
       : `Est. ${(f.fish.kg * 0.75).toFixed(1)}–${(f.fish.kg * 1.3).toFixed(1)} kg`,
-      cx0, HUD_Y + 22, 25, '#2f5d66');
+      cx0, HUD_Y + 20, 228, 25, '#2f5d66');
     const leap = isLeaping();
     const call = G.echoBreakT > 0 ? 'Echo break — reel now'
       : f.surgeT > 0 ? 'Surge! Release — give it line!'
       : f.stunT > 0 ? 'Stunned — reel in gently'
       : leap ? 'It breaches — hold the green' : 'Hold the green';
-    text(call, cx0 + cw, HUD_Y + 20, 18,
+    textFit(call, cx0 + cw, HUD_Y + 20, 224, 17,
       f.surgeT > 0 ? '#c0563c' : leap || G.echoBreakT > 0 ? '#b5702e' : '#578c66', 'right');
-    // v5 gauge: thick zone bar, SLACK 0-34 / SAFE GREEN 34-94 / SNAP 94-100,
-    // bold needle + huge % — readable at thumbnail size. Marker = tension.
-    const by = HUD_Y + 38, bh = 46;
-    ctx.beginPath(); ctx.roundRect(cx0 - 5, by - 5, cw + 10, bh + 10, 13);
-    ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(47,93,102,0.45)'; ctx.lineWidth = 2.4; ctx.stroke();
+    text(`${fmtKg(f.fish.kg)} · stamina ${Math.round(f.stamina)}% · drag ${Math.round(f.drag * 100)}% · line out ${f.dist.toFixed(1)} m`,
+      cx0, HUD_Y + 50, 15.5, '#7a8a84', 'left', 600);
+    text(`${COUNTS.species} species · ${COUNTS.lakes} lakes · ${COUNTS.lures} lures · ${COUNTS.orders} orders · ECHO LOCK sonar`,
+      cx0 + cw / 2, HUD_Y + 76, 14.5, '#7a8a84', 'center', 700);
+    // v6: tension gauge as a strip anchored to the bottom edge of the
+    // screen (not a UI panel) — zones + needle + big % block at right.
+    const gy = H - 50, gh = 50, gw = 1096;
     const zones = [[0, 0.34, '#9fc3cf'], [0.34, 0.94, '#7cc78f'], [0.94, 1, '#dd7a5f']];
     for (const [a, b, col] of zones) {
       ctx.fillStyle = col;
-      ctx.beginPath();
-      ctx.roundRect(cx0 + a * cw, by, (b - a) * cw - 3, bh, 7);
-      ctx.fill();
+      ctx.fillRect(a * gw, gy, (b - a) * gw, gh);
     }
-    // filled portion up to the needle, deeper tone
     const frac = clamp(f.tension / 100, 0, 1);
     ctx.fillStyle = f.tension > 94 ? 'rgba(192,86,60,0.55)'
       : f.tension > 72 ? 'rgba(181,112,46,0.45)' : 'rgba(47,125,80,0.45)';
-    ctx.beginPath(); ctx.roundRect(cx0, by, frac * cw, bh, 7); ctx.fill();
-    const mx = cx0 + frac * cw;
+    ctx.fillRect(0, gy, frac * gw, gh);
+    ctx.fillStyle = 'rgba(35,74,82,0.55)';
+    ctx.fillRect(0, gy, gw, 3);
+    text('SLACK', gw * 0.17, gy + gh / 2, 19, '#33565f', 'center', 800);
+    text('SAFE GREEN', gw * 0.82, gy + gh / 2, 21, '#1f5c36', 'center', 800);
+    text('SNAP', gw * 0.97, gy + gh / 2, 15, '#7a2e1c', 'center', 800);
+    const mx = frac * gw;
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(mx, gy); ctx.lineTo(mx, H); ctx.stroke();
     ctx.fillStyle = '#234a52';
+    ctx.fillRect(mx - 4, gy, 8, gh);
     ctx.beginPath();
-    ctx.moveTo(mx, by - 6); ctx.lineTo(mx - 11, by - 20); ctx.lineTo(mx + 11, by - 20);
+    ctx.moveTo(mx, gy + 14); ctx.lineTo(mx - 12, gy); ctx.lineTo(mx + 12, gy);
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(mx, by - 6); ctx.lineTo(mx, by + bh + 6); ctx.stroke();
-    ctx.fillStyle = '#234a52';
-    ctx.fillRect(mx - 3.5, by - 6, 7, bh + 12);
-    text('SLACK', cx0 + cw * 0.17, by + bh / 2, 17, '#33565f', 'center', 800);
-    text('SAFE GREEN', cx0 + cw * 0.64, by + bh / 2, 19, '#1f5c36', 'center', 800);
-    text('SNAP', cx0 + cw - 22, by + bh / 2, 14, '#7a2e1c', 'center', 800);
-    text(`${Math.round(f.tension)}%`, cx0 + cw + 12, by + bh / 2, 44,
-      f.tension > 94 ? '#c0563c' : f.tension > 72 ? '#b5702e' : '#3d8a52', 'left');
-    text(`${fmtKg(f.fish.kg)} · stamina ${Math.round(f.stamina)}% · drag ${Math.round(f.drag * 100)}% · line out ${f.dist.toFixed(1)} m`,
-      cx0, HUD_Y + 108, 15.5, '#7a8a84', 'left', 600);
+    // big % block, bottom-right corner of the strip
+    ctx.fillStyle = '#f7efdc';
+    ctx.fillRect(gw, gy, W - gw, gh);
+    ctx.fillStyle = 'rgba(35,74,82,0.55)';
+    ctx.fillRect(gw, gy, W - gw, 3);
+    text(`${Math.round(f.tension)}%`, gw + (W - gw) / 2, gy + gh / 2 - 1, 40,
+      f.tension > 94 ? '#c0563c' : f.tension > 72 ? '#b5702e' : '#3d8a52', 'center');
   } else {
     text(G.promptText || '', cx0 + cw / 2, HUD_Y + 38, 21, '#2f5d66', 'center');
     text(G.promptSub || '', cx0 + cw / 2, HUD_Y + 70, 15.5, '#7a8a84', 'center', 600);
@@ -2870,17 +2882,22 @@ function drawFooter() {
     ctx.beginPath(); ctx.roundRect(rx + 12 + i * 15, HUD_Y + 44, 12, 13, 3); ctx.fill();
   }
   const surge = G.phase === 'fight' && G.fight && G.fight.surgeT > 0;
-  const bg = ctx.createLinearGradient(0, HUD_Y + 74, 0, HUD_Y + 118);
+  const fighting = G.phase === 'fight' && G.fight;
+  const btnY = fighting ? HUD_Y + 70 : HUD_Y + 74, btnH = fighting ? 26 : 44;
+  const bg = ctx.createLinearGradient(0, btnY, 0, btnY + btnH);
   bg.addColorStop(0, surge ? '#e89a7e' : '#f2c48d');
   bg.addColorStop(1, surge ? '#d97a5e' : '#e8a869');
   ctx.fillStyle = bg;
-  ctx.beginPath(); ctx.roundRect(rx, HUD_Y + 74, rw, 44, 14); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(rx, btnY, rw, btnH, 13); ctx.fill();
   ctx.strokeStyle = 'rgba(146,102,52,0.45)'; ctx.lineWidth = 2; ctx.stroke();
   text(surge ? 'Let go…' : G.phase === 'fight' ? 'Hold to reel' : 'Hold space',
-    rx + rw / 2, HUD_Y + 97, 21, '#5a3d1c', 'center');
-  // count strip
-  text(`${COUNTS.species} species · ${COUNTS.lakes} lakes · ${COUNTS.lures} lures · ${COUNTS.orders} orders · ECHO LOCK sonar · ${SEASON_DAYS}-day season`,
-    W / 2, H - 14, 15, '#7a8a84', 'center', 700);
+    rx + rw / 2, btnY + btnH / 2, fighting ? 18 : 21, '#5a3d1c', 'center');
+  // count strip (during a fight it sits in the centre column instead,
+  // clear of the bottom-edge tension strip)
+  if (!fighting) {
+    text(`${COUNTS.species} species · ${COUNTS.lakes} lakes · ${COUNTS.lures} lures · ${COUNTS.orders} orders · ECHO LOCK sonar · ${SEASON_DAYS}-day season`,
+      W / 2, H - 14, 15, '#7a8a84', 'center', 700);
+  }
 }
 
 function drawPrompt(str, sub) {
@@ -2947,8 +2964,14 @@ function drawFight() {
       ctx.strokeText('ECHO BREAK!', 0, 0);
       text('ECHO BREAK!', 0, 0, 64, '#f7efdc', 'center');
       ctx.restore();
-      text(f.stunT > 0 ? `Stunned ${f.stunT.toFixed(1)}s — reel now, gently` : 'Tagged +15%',
-        400, 258, 25, '#2f5d66', 'center');
+      // cream pill behind the sub-callout so it reads over trees/water
+      const sub = f.stunT > 0 ? `Stunned ${f.stunT.toFixed(1)}s — reel now, gently` : 'Tagged +15%';
+      ctx.font = '800 25px system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+      const subW = ctx.measureText(sub).width + 36;
+      ctx.beginPath(); ctx.roundRect(400 - subW / 2, 258 - 21, subW, 42, 21);
+      ctx.fillStyle = 'rgba(250,245,232,0.94)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(47,93,102,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+      text(sub, 400, 258, 25, '#234a52', 'center');
     }
     return;
   }
