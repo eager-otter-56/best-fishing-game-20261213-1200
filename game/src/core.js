@@ -1,4 +1,4 @@
-// BLACKICE SONAR — pure rules. No DOM, no timers: every random draw comes
+// EMBERSONAR — pure rules. No DOM, no timers: every random draw comes
 // from a seeded RNG passed in, so the same seed replays the same season and
 // the node tests can drive the exact code the browser runs.
 

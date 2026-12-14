@@ -1,10 +1,10 @@
-// BLACKICE SONAR — content data. Every count the game advertises is computed
+// EMBERSONAR — content data. Every count the game advertises is computed
 // from these tables: 6 lakes, 36 species, 12 lures, 12 orders, 4 upgrade
 // tracks x 3 tiers. Pure data, no DOM, imported by core, renderer and tests.
 
 // Species tuple: [name, shape, layer, rarity, cmMin, cmMax, kgMax, $/kg,
 //                 body, belly, accent, pattern, lakes]
-// layer: 0 under-ice, 1 mid-water, 2 deep, 3 bottom. rarity 1..5.
+// layer: 0 surface, 1 mid-water, 2 deep, 3 bottom. rarity 1..5.
 // lakes: string of lake indices where the species can be caught.
 const SP = [
   ['Yellow Perch',      'deep',  0, 1, 14, 38,  1.1,  14, '#e8b93c', '#f7e7b0', '#3d6b35', 'stripes', '0123'],
@@ -42,7 +42,7 @@ const SP = [
   ['Muskellunge',      'pike',  1, 4, 60, 140, 20.0, 64, '#7d8a6b', '#e8ecd4', '#3d4a2c', 'stripes', '34'],
   ['Inconnu',           'torp',  2, 4, 50, 120, 16.0, 72, '#a8b8c4', '#f4f8fa', '#5e7d99', 'none',    '45'],
   ['Aurora Trout',      'torp',  1, 5, 35, 80,  6.5, 160, '#3b5e8a', '#7de8c9', '#e86bd9', 'spots',   '45'],
-  ['Glacier King',      'sturg', 3, 5, 90, 220, 55.0, 120, '#175d73', '#ff7a1a', '#ffd54f', 'spots',   '5'],
+  ['Ember King',        'sturg', 3, 5, 90, 220, 55.0, 120, '#1d3a8a', '#ff7a1a', '#ffd54f', 'spots',   '5'],
 ];
 
 export const SPECIES = SP.map((s, i) => ({
@@ -52,18 +52,19 @@ export const SPECIES = SP.map((s, i) => ({
   lakes: s[12].split('').map(Number),
 }));
 
-export const LAYERS = ['UNDER ICE', 'MID-WATER', 'DEEP', 'BOTTOM'];
+export const LAYERS = ['SURFACE', 'MID-WATER', 'DEEP', 'BOTTOM'];
 export const RARITY_NAMES = ['', 'COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'];
 export const RARITY_COLORS = ['', '#b8cdd9', '#7de89e', '#4fc3f7', '#c98af7', '#ffd54f'];
 
-// 6 frozen lakes: deeper, colder, thicker ice, richer pools as you travel.
+// 6 dusk lakes: deeper and richer pools as you travel. `ice` is the cast
+// distance the spot demands (kept as the drill/cast difficulty stat).
 export const LAKES = [
-  { name: 'MIRROR LAKE',        depth: 8,  temp: 1.8, ice: 42, travel: 0,   sky: '#cfe4f2', note: 'Shallow panfish water. Learn the sonar here.' },
-  { name: 'PINE HOLLOW',        depth: 12, temp: 1.2, ice: 55, travel: 40,  sky: '#c3dcee', note: 'Trout and pickerel under the pines.' },
-  { name: 'BLACKICE BAY',       depth: 16, temp: 0.8, ice: 68, travel: 90,  sky: '#b4d2ea', note: 'Clear black ice. Walleye run deep at noon.' },
-  { name: 'WOLF CREEK',         depth: 20, temp: 0.5, ice: 80, travel: 160, sky: '#a5c6e4', note: 'Reservoir predators. Bring a stronger line.' },
-  { name: 'AURORA DEEP',        depth: 26, temp: 0.2, ice: 95, travel: 260, sky: '#96bade', note: 'Char, inconnu — and a trout that glows.' },
-  { name: 'GLACIER HEART',      depth: 34, temp: 0.0, ice: 120, travel: 420, sky: '#87aed8', note: 'The Glacier King sleeps on the bottom.' },
+  { name: 'MIRROR LAKE',        depth: 8,  temp: 18.4, ice: 42, travel: 0,   sky: '#ffb37a', note: 'Shallow panfish water. Learn the sonar here.' },
+  { name: 'PINE HOLLOW',        depth: 12, temp: 17.1, ice: 55, travel: 40,  sky: '#ff9e6b', note: 'Trout and pickerel under the pines.' },
+  { name: 'EMBER BAY',          depth: 16, temp: 16.2, ice: 68, travel: 90,  sky: '#ff8c5e', note: 'The bay burns orange at 18:00. Walleye run deep.' },
+  { name: 'WOLF CREEK',         depth: 20, temp: 15.0, ice: 80, travel: 160, sky: '#f97e63', note: 'Reservoir predators. Bring a stronger line.' },
+  { name: 'VELVET DEEP',        depth: 26, temp: 13.8, ice: 95, travel: 260, sky: '#e86a7a', note: 'Char, inconnu — and a trout that glows.' },
+  { name: 'GOLDFALL HEART',     depth: 34, temp: 12.5, ice: 120, travel: 420, sky: '#d95f8e', note: 'The Ember King sleeps on the bottom.' },
 ];
 
 // 12 lures: layer bias (-1 = any), size bias (-1 small, 0 any, 1 big),
@@ -80,27 +81,27 @@ export const LURES = [
   { name: 'Bottom Crawler',  color: '#6b5e3b', layer: 3,  size: 1,  rare: 0.16, price: 140, glow: false },
   { name: 'Aurora Flasher',  color: '#7de8c9', layer: 2,  size: 1,  rare: 0.22, price: 190, glow: true },
   { name: 'King Spoon',     color: '#ffd54f', layer: 3,  size: 1,  rare: 0.30, price: 280, glow: false },
-  { name: 'Blackice Shad',   color: '#22303c', layer: -1, size: 1,  rare: 0.26, price: 240, glow: true },
+  { name: 'Ember Shad',      color: '#ff6b35', layer: -1, size: 1,  rare: 0.26, price: 240, glow: true },
 ];
 
 // 4 upgrade tracks x 3 tiers (tier 0 is the starting kit, price 0).
 export const UPGRADES = {
   rod:   { label: 'ROD',   tiers: [
     { name: 'Fiberglass Stick', stat: 1.0, price: 0 },
-    { name: 'Carbon Ice Rod',   stat: 1.35, price: 150 },
+    { name: 'Carbon Pier Rod',  stat: 1.35, price: 150 },
     { name: 'Tournament Noodle',stat: 1.8, price: 380 } ] },
   line:  { label: 'LINE',  tiers: [
     { name: '4 kg Mono',        stat: 4,  price: 0 },
     { name: '9 kg Braid',       stat: 9,  price: 130 },
-    { name: '18 kg Ice Braid',  stat: 18, price: 340 } ] },
-  auger: { label: 'AUGER', tiers: [
-    { name: 'Hand Auger',       stat: 1.0, price: 0 },
-    { name: 'Drill Adapter',    stat: 1.9, price: 140 },
-    { name: 'Electric Auger',   stat: 3.2, price: 360 } ] },
+    { name: '18 kg Ember Braid',stat: 18, price: 340 } ] },
+  auger: { label: 'CAST',  tiers: [
+    { name: 'Short Cast',       stat: 1.0, price: 0 },
+    { name: 'Long Cast',        stat: 1.9, price: 140 },
+    { name: 'Tournament Cast',  stat: 3.2, price: 360 } ] },
   sonar: { label: 'SONAR', tiers: [
     { name: 'Pocket Flasher',   stat: 1.0, price: 0 },
     { name: 'Cone Sonar',       stat: 1.5, price: 170 },
-    { name: 'Blackice Array',   stat: 2.2, price: 430 } ] },
+    { name: 'Ember Array',      stat: 2.2, price: 430 } ] },
 };
 export const UPGRADE_KEYS = ['rod', 'line', 'auger', 'sonar'];
 
@@ -121,13 +122,14 @@ export const ORDERS = [
   { text: 'Catch a LEGENDARY fish',      kind: 'rarity',  r: 5,   reward: 1200 },
 ];
 
+// `snow` is now drifting ember/sparkle density in the dusk air.
 export const WEATHERS = [
-  { name: 'CLEAR -14C',   bite: 1.0,  snow: 0.0, wind: 0.2 },
-  { name: 'LIGHT SNOW -9C', bite: 1.15, snow: 0.5, wind: 0.3 },
-  { name: 'OVERCAST -6C', bite: 1.25, snow: 0.1, wind: 0.4 },
-  { name: 'WIND -18C',    bite: 0.85, snow: 0.3, wind: 1.0 },
-  { name: 'BLIZZARD -22C', bite: 0.65, snow: 1.0, wind: 1.0 },
-  { name: 'AURORA NIGHT -16C', bite: 1.4, snow: 0.0, wind: 0.1 },
+  { name: 'CLEAR DUSK',    bite: 1.0,  snow: 0.35, wind: 0.2 },
+  { name: 'GOLDEN HOUR',   bite: 1.15, snow: 0.7,  wind: 0.3 },
+  { name: 'OVERCAST',      bite: 1.25, snow: 0.15, wind: 0.4 },
+  { name: 'EVENING WIND',  bite: 0.85, snow: 0.4,  wind: 1.0 },
+  { name: 'SUMMER STORM',  bite: 0.65, snow: 1.0,  wind: 1.0 },
+  { name: 'EMBER NIGHT',   bite: 1.4,  snow: 0.9,  wind: 0.1 },
 ];
 
 export const SEASON_DAYS = 7;

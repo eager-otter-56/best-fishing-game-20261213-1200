@@ -1,4 +1,4 @@
-// BLACKICE SONAR core tests: node --test tests/core.test.mjs
+// EMBERSONAR core tests: node --test tests/core.test.mjs
 // Drives the exact data/core modules the browser runs (no DOM in either).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -198,7 +198,7 @@ test('echo lock: fills in cone, decays out, pings every 1.2 s', () => {
 });
 
 test('echo break: stuns, drains stamina, slackens, tags +15% once', () => {
-  const sp = SPECIES.find((s) => s.name === 'Glacier King');
+  const sp = SPECIES.find((s) => s.name === 'Ember King');
   const fish = { species: sp, cm: 168, kg: 24.6, price: 2000 };
   const f = createFight(fish, { lineKg: 18, rodStat: 1.8 }, 20);
   f.stamina = 80; f.tension = 88; f.surgeT = 1;
@@ -266,7 +266,7 @@ test('orders: species, weight, count and rarity all pay out once', () => {
   assert.equal(s.money, 120 + ORDERS[0].reward);
   assert.deepEqual(checkOrders(s, { species: perch, cm: 30, kg: 0.8, price: 12 }, 2), [],
     'no double payment');
-  const king = SPECIES.find((x) => x.name === 'Glacier King');
+  const king = SPECIES.find((x) => x.name === 'Ember King');
   const big = checkOrders(s, { species: king, cm: 180, kg: 30, price: 4000 }, 14);
   assert.ok(big.includes(1) && big.includes(5) && big.includes(10), 'weight orders');
   assert.ok(big.includes(2) && big.includes(7), 'count orders');
